@@ -89,44 +89,49 @@ def get_logistic_growth_rate():
 Reading the Dataset
 """
 
-def read_csv():
+def read_csv(filepath):
     """
-        
-        
-    
-    Attributes:
-    
-
-    Returns:
-    """
-    pass
-
-
-def get_new_cases():
-    """
-        
+    Reads the csv file, turning it into a list of rows, with one dict per row. The column names are the keys
         
     
     Attributes:
-    
+        filepath (str): the path of the csv file
 
     Returns:
+        dict: A list of dictionaries
     """
-    pass
+    with open(filepath, 'r') as file:
+        return [row for row in csv.DictReader(file)]
 
 
-def get_total_infected():
+def get_new_cases(rows):
     """
-        
+    Retrieves the new cases per day out of the dataset.
         
     
     Attributes:
-    
+        rows (list): A list of dictionaries, each representing a row in the dataset
 
     Returns:
+        np.array: An array of new cases each day
     """
-    pass
+    return np.array([float(row[ "new_cases"]) for row in rows])
 
+
+def get_total_infected(new_infected, infected_pop):
+    """
+    Works out the total of the infected population C(t) by adding the new infected population to the previous total infected population.
+        
+    
+    Attributes:
+        new_infected (np.array): An array of new infected cases each day
+        infected_pop (np.array): An array of total infected cases each day
+
+    Returns:
+        np.array: An array of total infected cases each day
+
+    """
+    return infected_pop + np.cumsum(new_infected)
 
 def least_squares_fit():
     """

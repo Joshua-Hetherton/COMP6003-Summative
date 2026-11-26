@@ -1,6 +1,8 @@
 import scipy.stats as stats
 import numpy as np
 
+from logistic_growth_model import get_total_infected, get_new_cases, read_csv
+
 
 """
 
@@ -57,4 +59,13 @@ def r_sensitivity_analysis():
 
 
 if __name__ == "__main__":
+    ##Intial Starting Parameters
+    infected_pop=10
+    new_cases=get_new_cases(read_csv("dataset_A_flu.csv"))
+    infected_tot=get_total_infected(new_cases, infected_pop)
+
+    print("Total Infected Population: ", infected_tot)
+    print("New Cases: ", new_cases)
+
+
     pass
