@@ -8,17 +8,23 @@ Logistic Growth Model
 """
 
 
-def euler_step():
+def euler_step(infected_total, h, r, K):
     """
-        
+    Simulates one step of eulers method.
+    New value=old value +setp size x growth rate at start of the step
         
     
     Attributes:
+        infected_total (float): total population of infected at the start of the step
+        h (float): step size
+        r (float): growth rate
+        K (float): carrying capacity
     
 
     Returns:
+        float: C at the end of the step, h days later.
     """
-    pass
+    return infected_total+h * get_logistic_growth_rate(infected_total, r, K)
 
 def rk4_step():
     """
@@ -71,9 +77,9 @@ def return_summary_statistics():
     pass
 
 
-def get_logistic_growth_rate():
+def get_logistic_growth_rate(infected_total, r, K):
     """
-        
+        Finds the growth rate
         
     
     Attributes:
@@ -81,7 +87,7 @@ def get_logistic_growth_rate():
 
     Returns:
     """
-    pass
+    return r * infected_total * (1 - infected_total) / K
 
 
 
