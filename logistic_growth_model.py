@@ -87,7 +87,7 @@ def get_logistic_growth_rate(infected_total, r, K):
 
     Returns:
     """
-    return r * infected_total * (1 - infected_total) / K
+    return r * infected_total * (1 - infected_total / K )
 
 
 
@@ -139,29 +139,42 @@ def get_total_infected(new_infected, infected_pop):
     """
     return infected_pop + np.cumsum(new_infected)
 
-def least_squares_fit():
+def least_squares_fit(x, y):
     """
-        
-        
-    
-    Attributes:
-    
-
-    Returns:
-    """
-    pass
-
-
-def model_r():
-    """
-        
+       figures out a straight line y=mx+c using  least squares fit to the data points (x,y)
         
     
     Attributes:
+        x (np.array): An array of x values
+        y (np.array): An array of y values
     
 
     Returns:
+        typle: m and c for the equation y=mx+c
     """
+    
+    x = np.asarray(x)
+    y = np.asarray(y)
+    s_xx=np.sum((x - np.mean(x)) ** 2)
+    s_xy=np.sum((x - np.mean(x)) * (y - y.mean()))
+    m= s_xy / s_xx
+
+    return m, y.mean() - m * x.mean()
+
+
+
+def model_r(infected_total, time):
+    """
+    Estimates the growth rate of r from the data.
+    In the dataset, C grows as C0 * e^(rt) in the early stages of the outbreak, so the log can be taken of C= a+r * t, where its slope will be r.
+        
+    
+    Attributes:
+        infected_total (np.array): An array of total infected cases each day
+
+    Returns:
+    """
+
     pass
 
 def Root_mean_square_error():
