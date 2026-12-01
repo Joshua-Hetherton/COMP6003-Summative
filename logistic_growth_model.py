@@ -17,7 +17,7 @@ def euler_step(infected_total, h, r, K):
     Attributes:
         infected_total (float): total population of infected at the start of the step
         h (float): step size
-        r (float): growth rate
+        r (float): growth rate per day
         K (float): carrying capacity
     
 
@@ -38,30 +38,50 @@ def rk4_step():
     """
     pass
 
-def simulate_flu_spread():
+def simulate_flu_spread(infected_pop, vaccine_efficency, r, base_k, days, h ):
     """
-        
-        
-    
-    Attributes:
-    
-
-    Returns:
-    """
-    pass
-
-
-def get_daily_new_cases():
-    """
-        
+    Simulates outbreak using Euler's method, where h is one step size at a time, from day 0 to the end of asked days.
+    The vaccine applied to the pop is 100% affective
         
     
     Attributes:
+        infected_pop (float): Number of students who are infected at the start (C(0))
+        vaccine_efficency (float): The proportion of the population that have been vaccinated before the outbreak, and is either 0, 0.2 or 0.4
+        r (float): growth rate per day
+        base_k (float): the population of k with nobody vaccinated
+        days (int): How many days to simulate the outbreak for
+        h (float): step size
+
+    Returns:
+        tuple: times and infected_total, time is an array of days, and infected is an array of C at each of those days
+    """
+    K= base_k * (1-vaccine_efficency)
+    n_steps= int(round(days/h))
+    times=np.linspace(0, days, n_steps+1)
+    infected_total=np.zeros(n_steps+1)
+    infected_total[0]= infected_pop
+
+    for i in range(n_steps):
+        infected_total[i+1]= euler_step(infected_total[i], h, r, K)
+
+    return times, infected_total
+
+
+def get_daily_new_cases(times, infected_total):
+    """
+    Works out the new cases each day. New cases on day t => C(t) - C(t-1)
+        
+    
+    Attributes:
+        times(np.array): time at each step from simulate_flu_spread
+        infected_total (float): total population of infected at the start of the step
     
 
     Returns:
+        np.array: the new cases to day t
     """
-    pass
+    whole_days= np.isclose( times, np.round(times))
+    return np.diff(infected_total[whole_days])
 
 
 def return_summary_statistics():

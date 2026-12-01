@@ -1,7 +1,8 @@
 import scipy.stats as stats
 import numpy as np
 
-from logistic_growth_model import get_total_infected, get_new_cases, read_csv, get_logistic_growth_rate, euler_step, model_r
+from logistic_growth_model import (get_total_infected, get_new_cases, read_csv, get_logistic_growth_rate, euler_step, model_r,
+                                   simulate_flu_spread, get_daily_new_cases)
 """
 
 
@@ -82,5 +83,20 @@ New Cases: {new_cases} """)
     C =10 => dC/dt= {get_logistic_growth_rate(infected_pop, r, k)}
     C after Eueler Step of 0.1 day: {euler_step(infected_pop, 0.1, r, k)}
     """)
+
+    ##Simulating the 120 days with vaccine efficiency of 0%, 20% and 40%
+    for vaccine_efficency in (0, 0.2, 0.4):
+        times, simulated_total= simulate_flu_spread(infected_pop, vaccine_efficency, r, k, 120, 0.1)
+        simulated_new_cases= get_daily_new_cases(times, simulated_total)
+        print(f"""
+        Vaccine Efficency: {vaccine_efficency*100}%:
+        K: {k*(1-vaccine_efficency)}
+        C on day 10: {np.isclose(times, 10)[0]}
+        C on Day 120: {simulated_total[-1]}
+        New Cases Days 1-5: {simulated_new_cases[:5].round(2)}
+
+
+
+""")
 
     pass
