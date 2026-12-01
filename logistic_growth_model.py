@@ -24,6 +24,7 @@ def euler_step(infected_total, h, r, K):
     Returns:
         float: C at the end of the step, h days later.
     """
+    ## New value C=old value C + step size * dC/dT, where dC/dT is the growth rate at the start of the step
     return infected_total+h * get_logistic_growth_rate(infected_total, r, K)
 
 def rk4_step():
@@ -55,10 +56,14 @@ def simulate_flu_spread(infected_pop, vaccine_efficency, r, base_k, days, h ):
     Returns:
         tuple: times and infected_total, time is an array of days, and infected is an array of C at each of those days
     """
+    # The Vaccinated students
     K= base_k * (1-vaccine_efficency)
+    ##The steps needed rounded, as some calcs would lose a step if not rounded
     n_steps= int(round(days/h))
+    ## Allocates 1 time for each step, and +1 so 0 and the final day get included.
     times=np.linspace(0, days, n_steps+1)
     infected_total=np.zeros(n_steps+1)
+    ## Setting day 0 to be 10
     infected_total[0]= infected_pop
 
     for i in range(n_steps):
@@ -80,7 +85,10 @@ def get_daily_new_cases(times, infected_total):
     Returns:
         np.array: the new cases to day t
     """
+    ## Keeping only the whole days instead of the 0.1 steps. H divides by 1 day evenly
     whole_days= np.isclose( times, np.round(times))
+
+    #Each whole day-day before is the new cases that day
     return np.diff(infected_total[whole_days])
 
 
@@ -99,7 +107,7 @@ def return_summary_statistics():
 
 def get_logistic_growth_rate(infected_total, r, K):
     """
-        Finds the growth rate
+    Finds the growth rate
         
     
     Attributes:
@@ -107,6 +115,7 @@ def get_logistic_growth_rate(infected_total, r, K):
 
     Returns:
     """
+    ## dC/dT= r * C * (1 - C/K)
     return r * infected_total * (1 - infected_total / K )
 
 
@@ -126,6 +135,7 @@ def read_csv(filepath):
     Returns:
         dict: A list of dictionaries
     """
+    ## using DictReader to read the header rows as keys, so the columns name match exactly
     with open(filepath, 'r') as file:
         return [row for row in csv.DictReader(file)]
 
@@ -175,6 +185,9 @@ def least_squares_fit(x, y):
     
     x = np.asarray(x)
     y = np.asarray(y)
+
+    ## Sxx= spread out x is
+    ## Sxy = How x and y are related relative to each other
     s_xx=np.sum((x - np.mean(x)) ** 2)
     s_xy=np.sum((x - np.mean(x)) * (y - y.mean()))
     m= s_xy / s_xx

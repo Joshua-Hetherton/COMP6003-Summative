@@ -91,7 +91,7 @@ New Cases: {new_cases} """)
         print(f"""
         Vaccine Efficency: {vaccine_efficency*100}%:
         K: {k*(1-vaccine_efficency)}
-        C on day 10: {np.isclose(times, 10)[0]}
+        C on day 10: {simulated_total[np.isclose(times, 10)][0]}
         C on Day 120: {simulated_total[-1]}
         New Cases Days 1-5: {simulated_new_cases[:5].round(2)}
 
