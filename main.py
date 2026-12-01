@@ -1,7 +1,7 @@
 import scipy.stats as stats
 import numpy as np
 
-from logistic_growth_model import get_total_infected, get_new_cases, read_csv, get_logistic_growth_rate, euler_step
+from logistic_growth_model import get_total_infected, get_new_cases, read_csv, get_logistic_growth_rate, euler_step, model_r
 """
 
 
@@ -60,5 +60,27 @@ if __name__ == "__main__":
     ##Intial Starting Parameters
     infected_pop=10
     k=6000
+    time=7
+
+    new_cases = get_new_cases(read_csv("dataset_A_flu.csv"))
+    infected_total = get_total_infected(new_cases, infected_pop)
+    print(f"""Total Infected: {infected_total}
+New Cases: {new_cases} """)
+
+    ##Find r from days 1-7, with days 8-10 for testing error
+    r, intercept= model_r(infected_total, time)
+    check_r_value= stats.linregress(np.arange(1, time+1), np.log(infected_total[:time]))
+
+    print(f"""
+    Model r: {r}
+    Checking r:
+    - Slope from linear regress: {check_r_value.slope}
+    - Standard Error: {check_r_value.stderr}
+    ##------------------------------------##
+    Checking the model by doing one step:
+
+    C =10 => dC/dt= {get_logistic_growth_rate(infected_pop, r, k)}
+    C after Eueler Step of 0.1 day: {euler_step(infected_pop, 0.1, r, k)}
+    """)
 
     pass

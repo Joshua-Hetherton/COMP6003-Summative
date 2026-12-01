@@ -174,8 +174,8 @@ def model_r(infected_total, time):
 
     Returns:
     """
-
-    pass
+    days= np.arange(1, time+1)
+    return least_squares_fit(days, np.log(infected_total[:time]))
 
 def Root_mean_square_error():
     """
