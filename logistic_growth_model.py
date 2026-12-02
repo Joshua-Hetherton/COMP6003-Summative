@@ -47,7 +47,7 @@ def rk4_step(infected_total, h, r, K):
     k2= get_logistic_growth_rate(infected_total + h*k1/2, r ,K)
     k3= get_logistic_growth_rate(infected_total + h*k2/2, r ,K)
     
-    k4= get_logistic_growth_rate(infected_total + h*k3/2, r ,K)
+    k4= get_logistic_growth_rate(infected_total + h*k3, r ,K)
 
     return (infected_total + h * (k1 + (2*k2) + (2*k3) + k4)/6)
 
