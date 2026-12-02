@@ -27,19 +27,31 @@ def euler_step(infected_total, h, r, K):
     ## New value C=old value C + step size * dC/dT, where dC/dT is the growth rate at the start of the step
     return infected_total+h * get_logistic_growth_rate(infected_total, r, K)
 
-def rk4_step():
+def rk4_step(infected_total, h, r, K):
     """
-        
+    Simulates a step of rk4 method.
         
     
     Attributes:
-    
+        infected_total (float): total population of infected at the start of the step
+        h (float): step size
+        r (float): growth rate per day
+        K (float): carrying capacity
 
     Returns:
+        float: C at the end of the step, h days later.
     """
-    pass
+    ## k1-4 are weighted, with more weight given to k2 and k3, as they are the middle points, and hence more accurately describe the growth
+    k1= get_logistic_growth_rate(infected_total, r, K)
 
-def simulate_flu_spread(infected_pop, vaccine_efficency, r, base_k, days, h ):
+    k2= get_logistic_growth_rate(infected_total + h*k1/2, r ,K)
+    k3= get_logistic_growth_rate(infected_total + h*k2/2, r ,K)
+    
+    k4= get_logistic_growth_rate(infected_total + h*k3/2, r ,K)
+
+    return (infected_total + h * (k1 + (2*k2) + (2*k3) + k4)/6)
+
+def simulate_flu_spread(infected_pop, vaccine_efficency, r, base_k, days, h, method_used="euler" ):
     """
     Simulates outbreak using Euler's method, where h is one step size at a time, from day 0 to the end of asked days.
     The vaccine applied to the pop is 100% affective
@@ -66,8 +78,14 @@ def simulate_flu_spread(infected_pop, vaccine_efficency, r, base_k, days, h ):
     ## Setting day 0 to be 10
     infected_total[0]= infected_pop
 
-    for i in range(n_steps):
-        infected_total[i+1]= euler_step(infected_total[i], h, r, K)
+    if method_used=="euler":
+        for i in range(n_steps):
+            infected_total[i+1]= euler_step(infected_total[i], h, r, K)
+
+    elif method_used=="rk4":
+        for i in range(n_steps):
+            infected_total[i+1]= rk4_step(infected_total[i], h, r, K)
+
 
     return times, infected_total
 

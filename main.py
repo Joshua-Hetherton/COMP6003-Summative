@@ -94,9 +94,18 @@ New Cases: {new_cases} """)
         C on day 10: {simulated_total[np.isclose(times, 10)][0]}
         C on Day 120: {simulated_total[-1]}
         New Cases Days 1-5: {simulated_new_cases[:5].round(2)}
+        """)
 
+    ##Comparing Euler against RK4 with 0% Vaccination, with a small, and large step size
+    print("Euler Against RK4, where C=20")
+    for method_used in ("euler", "rk4"):
+        for h in (0.1, 1):
+            times, simulated_total = simulate_flu_spread(infected_pop, 0, r, k, 120, h, method_used)
+            print(f"""
+            Method Used: {method_used}
+            Step Size: {h}
+            C on Day 20: {simulated_total[np.isclose(times, 20)][0]}
 
-
-""")
+            """)
 
     pass
