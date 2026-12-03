@@ -114,13 +114,32 @@ New Cases: {new_cases} """)
         """)
 
     ##Comparing Euler against RK4 with 0% Vaccination, with a small, and large step size
-    print("Euler Against RK4, where C=20")
-    for method_used in ("euler", "rk4"):
-        for h in (0.1, 1):
-            times, simulated_total = simulate_flu_spread(infected_pop, 0, r, k, 120, h, method_used)
-            print(f"""
-            Method Used: {method_used}
-            Step Size: {h}
-            C on Day 20: {simulated_total[np.isclose(times, 20)][0]}
+    times, euler_total= simulate_flu_spread(infected_pop, 0, r, k, 120, 0.1, "euler")
+    times, rk4_total= simulate_flu_spread(infected_pop, 0, r, k, 120, 0.1, "rk4")
+    exact_total=get_exact_solution(times, infected_pop, r, k)
 
-            """)
+    ##Displaying the differences between each
+    print(f"""
+    C on day 10:
+    Exact Formula: {exact_total[np.isclose(times, 10)][0]}
+    Euler: {euler_total[np.isclose(times, 10)][0]}
+    RK4: {rk4_total[np.isclose(times, 10)][0]}
+    """)
+
+    peak_day= np.log(k/infected_pop)/r
+    print(f"""
+    C on day {peak_day:.2f}:
+    K/2: {k/2}
+    {get_exact_solution(peak_day, infected_pop, r, k)}
+    """)
+
+    ## Display largest difference of step size over the 120days, for different step sizes
+    step_sizes=[1, 0.5, 0.1, 0.01]
+    errors_dict=check_step_size(infected_pop, r,k, step_sizes)
+
+    for i,h in enumerate(step_sizes):
+        print(f""" 
+        h={h}
+        Euler: {errors_dict["euler"][i]}
+        Rk4: {errors_dict["rk4"][i]}
+        """)
