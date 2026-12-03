@@ -136,7 +136,22 @@ def get_logistic_growth_rate(infected_total, r, K):
     ## dC/dT= r * C * (1 - C/K)
     return r * infected_total * (1 - infected_total / K )
 
+def get_exact_solution(t, infected_pop, r, K):
+    """
+    Works out C(t) using the analytical solution:
+    C(t)=K ÷ (1+(K/C (0)-1)) × e^((-rt))
+        
+    
+    Attributes:
+        t (float): time in days
+        infected_pop (float): Number of students who are infected at the start (C(0))
+        r (float): growth rate per day
+        k (float): carrying capacity
 
+    Returns:
+        float: C at each time t
+    """
+    return K / (1+( K/infected_pop -1) * np.exp(-r*np.asarray(t)))
 
 """
 Reading the Dataset

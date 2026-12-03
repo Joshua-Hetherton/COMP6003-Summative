@@ -2,7 +2,7 @@ import scipy.stats as stats
 import numpy as np
 
 from logistic_growth_model import (get_total_infected, get_new_cases, read_csv, get_logistic_growth_rate, euler_step, model_r,
-                                   simulate_flu_spread, get_daily_new_cases)
+                                   simulate_flu_spread, get_daily_new_cases, get_exact_solution)
 """
 
 
@@ -20,18 +20,35 @@ def plot_growth_rate():
     """
     pass
 
-def check_step_size():
+def check_step_size(infected_pop, r, k, step_sizes, days=120):
     """
-    
+    Checks Euler and RK4 against the exact solution via the analytical solution of the model, when no one is vaccinated
     
 
     Attributes:
+        infected_pop (float): Number of students who are infected at the start (C(0))
+        r (float): growth rate per day
+        k (float): carrying capacity
+        step_sizes (list): list of step sizes to check
+        days (int): number of days to simulate
     
 
     Returns:
+        dict: The largest difference from the exact solution for each step size and method used
     """
-    pass
+    error_dict= {"euler": [], "rk4":[]}
 
+    for h in step_sizes:
+        for method_used in error_dict:
+            times, simulated_total= simulate_flu_spread(infected_pop, 0, r, k, days, h, method_used)
+            exact_total= get_exact_solution(times, infected_pop, r, k)
+
+            ## Calcultating error between exact solution using the largest step, so its clearly visible
+            error_dict[method_used].append(np.max(np.abs(simulated_total- exact_total)))
+
+    return error_dict
+    
+    
 def vaccine_efficency_analysis():
     """
     
@@ -107,5 +124,3 @@ New Cases: {new_cases} """)
             C on Day 20: {simulated_total[np.isclose(times, 20)][0]}
 
             """)
-
-    pass
