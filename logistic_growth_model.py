@@ -110,17 +110,24 @@ def get_daily_new_cases(times, infected_total):
     return np.diff(infected_total[whole_days])
 
 
-def return_summary_statistics():
+def return_summary_statistics(time, infected_total):
     """
-        
+    Finds Peak day, Peak Number of the new cases and the total infected at end of outbreak
         
     
     Attributes:
-    
+        times(np.array): time at each step, from simulate_flu_spread function
+        infected_total (float): C at each time t
 
     Returns:
     """
-    pass
+    new_cases=get_daily_new_cases(time, infected_total)
+    ##+1 for 0th day
+    peak_day=np.argmax(new_cases)+1
+
+    return {"peak Day": peak_day,
+            "peak_new_cases": new_cases[peak_day-1],
+            "total_infected": infected_total[-1]}
 
 
 def get_logistic_growth_rate(infected_total, r, K):

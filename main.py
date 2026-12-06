@@ -2,7 +2,7 @@ import scipy.stats as stats
 import numpy as np
 
 from logistic_growth_model import (get_total_infected, get_new_cases, read_csv, get_logistic_growth_rate, euler_step, model_r,
-                                   simulate_flu_spread, get_daily_new_cases, get_exact_solution, root_mean_square_error)
+                                   simulate_flu_spread, get_daily_new_cases, get_exact_solution, root_mean_square_error,return_summary_statistics)
 """
 
 
@@ -49,17 +49,36 @@ def check_step_size(infected_pop, r, k, step_sizes, days=120):
     return error_dict
     
     
-def vaccine_efficency_analysis():
+def vaccine_efficency_analysis(infected_pop, r, k, efficency_list, method_used, h=0.1, days=120):
     """
-    
+    Running each outbreak for each vaccine efficency, finding peak day, peak new casesm and total infected
     
 
     Attributes:
-    
+        infected_pop (float): Number of students who are infected at the start (C(0))
+        r (float): growth rate per day
+        k (float): carrying capacity
+        efficency_list (list): the proportion of populaton vaccinated (0, 0.2, 0.4)
+        method_used (str): the method used to simulate the outbreak (euler or rk4)
+        h (float): step size
+        days (int): number of days to simulate
 
     Returns:
     """
-    pass
+
+    results=[]
+    for vaccine_efficency in efficency_list:
+        times, simulated_total=simulate_flu_spread(infected_pop, vaccine_efficency, r, k, days, h,method_used)
+        results.append({
+            "vaccine_efficency": vaccine_efficency,
+            "K": k*(1-vaccine_efficency),
+            "times": times,
+            "infected_total": simulated_total,
+            "new_cases": get_daily_new_cases(times, simulated_total),
+            "summary_stats": return_summary_statistics(times, simulated_total)
+        })
+    return results
+
 
 def r_sensitivity_analysis():
     """
@@ -165,4 +184,3 @@ New Cases: {new_cases} """)
     RMSE of Cases on days 8-10, testing the model: {root_mean_square_error(infected_total[time:], predicted_cases[time:])}
     RMSE of New cases on days 8-10, testing the model: {root_mean_square_error(new_cases[time:], predicted_new[time:])}
     """)
-    
