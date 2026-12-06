@@ -243,14 +243,16 @@ def model_r(infected_total, time):
     days= np.arange(1, time+1)
     return least_squares_fit(days, np.log(infected_total[:time]))
 
-def Root_mean_square_error():
+def root_mean_square_error(observed, predicted):
     """
-        
+    Works out RMSE, which is the observed gap between the predicted and actual values.
+    The lower the RMSE, the better the model fitted the data.
         
     
     Attributes:
-    
-
+        observed (np.array): An arrya of the real values from the dataset
+        predicted (np.array): An array of the predicted values from the same days
     Returns:
+        float: RMSE
     """
-    pass
+    return np.sqrt(np.mean((np.asarray(observed) - np.asarray(predicted)) ** 2))

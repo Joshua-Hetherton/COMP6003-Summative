@@ -2,7 +2,7 @@ import scipy.stats as stats
 import numpy as np
 
 from logistic_growth_model import (get_total_infected, get_new_cases, read_csv, get_logistic_growth_rate, euler_step, model_r,
-                                   simulate_flu_spread, get_daily_new_cases, get_exact_solution)
+                                   simulate_flu_spread, get_daily_new_cases, get_exact_solution, root_mean_square_error)
 """
 
 
@@ -143,3 +143,26 @@ New Cases: {new_cases} """)
         Euler: {errors_dict["euler"][i]}
         Rk4: {errors_dict["rk4"][i]}
         """)
+
+    ## Displaying RMSE
+
+    ##Predicitng days 1-10 with fitted r, and no vaccination.
+    times, predicted_total=simulate_flu_spread(infected_pop, 0, r, k, 120, 0.1, "rk4")
+
+    ## Uses [1:!1] to skip day 0, using days 1-10, the same as the dataset
+    predicted_cases=predicted_total[np.isclose(times, np.round(times))][1:11]
+
+    predicted_new= get_daily_new_cases(times, predicted_total)[:10]
+
+    print(f"""
+    Days 8-10:
+    Observed Cases: {infected_total[time:]}
+    Predicted Cases: {predicted_cases[time:].round(1)}
+    Observed New Cases {new_cases[time:]}
+    Predicted New Cases: {predicted_new[time:].round(1)}
+    ##--##
+    RMSE of Cases on days 1-7, finding r: {root_mean_square_error(infected_total[:time], predicted_cases[:time])}
+    RMSE of Cases on days 8-10, testing the model: {root_mean_square_error(infected_total[time:], predicted_cases[time:])}
+    RMSE of New cases on days 8-10, testing the model: {root_mean_square_error(new_cases[time:], predicted_new[time:])}
+    """)
+    
