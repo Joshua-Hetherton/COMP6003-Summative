@@ -121,16 +121,17 @@ New Cases: {new_cases} """)
     """)
 
     ##Simulating the 120 days with vaccine efficiency of 0%, 20% and 40%
-    for vaccine_efficency in (0, 0.2, 0.4):
-        times, simulated_total= simulate_flu_spread(infected_pop, vaccine_efficency, r, k, 120, 0.1)
-        simulated_new_cases= get_daily_new_cases(times, simulated_total)
-        print(f"""
-        Vaccine Efficency: {vaccine_efficency*100}%:
-        K: {k*(1-vaccine_efficency)}
-        C on day 10: {simulated_total[np.isclose(times, 10)][0]}
-        C on Day 120: {simulated_total[-1]}
-        New Cases Days 1-5: {simulated_new_cases[:5].round(2)}
-        """)
+    for method_used in ["euler", "rk4"]:
+        print(f"##------ {method_used} ------##")
+        for result in vaccine_efficency_analysis(infected_pop, r, k , [0, 0.2, 0.4], method_used):
+            summary=result["summary_stats"]
+            print(f"""
+            Vaccinated: {result["vaccine_efficency"]*100}%
+            K: {result["K"]}
+            Peak Day: {summary["peak_day"]}
+            Peak New Cases: {summary["peak_new_cases"]:.1f}
+            Total Infected: {summary["total_infected"]:.1f}
+            """)
 
     ##Comparing Euler against RK4 with 0% Vaccination, with a small, and large step size
     times, euler_total= simulate_flu_spread(infected_pop, 0, r, k, 120, 0.1, "euler")

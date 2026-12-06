@@ -125,7 +125,7 @@ def return_summary_statistics(time, infected_total):
     ##+1 for 0th day
     peak_day=np.argmax(new_cases)+1
 
-    return {"peak Day": peak_day,
+    return {"peak_day": peak_day,
             "peak_new_cases": new_cases[peak_day-1],
             "total_infected": infected_total[-1]}
 
