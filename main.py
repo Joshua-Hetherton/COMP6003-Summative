@@ -80,17 +80,31 @@ def vaccine_efficency_analysis(infected_pop, r, k, efficency_list, method_used, 
     return results
 
 
-def r_sensitivity_analysis():
+def r_sensitivity_analysis(infected_pop, r, k, factors, method_used, h=0.1, days=120):
     """
-    
+    Checks how results differ when r is a bit higher/lower than the fitted value
     
 
     Attributes:
-    
+        infected_pop (float): Number of students who are infected at the start (C(0))
+        r (float): growth rate per day
+        k (float): carrying capacity
+        factors (tuple): The factor we use to multiply r by, to see sensitivity of r
+        method_used (str): the method used to simulate the outbreak (euler or rk4)
+        h (float): step size
+        days (int): number of days to simulate
 
     Returns:
+        list: One dict for each factor, with the results of the simulation
     """
-    pass
+    results=[]
+
+    for factor in factors:
+        new_r= r*factor
+        times, simulated_total=simulate_flu_spread(infected_pop, 0, new_r, k, days, h, method_used)
+        results.append({ "factor": factor, "r": new_r, "summary_stats":return_summary_statistics(times, simulated_total)})
+
+    return results
 
 
 if __name__ == "__main__":
@@ -107,7 +121,7 @@ New Cases: {new_cases} """)
     ##Find r from days 1-7, with days 8-10 for testing error
     r, intercept= model_r(infected_total, time)
     check_r_value= stats.linregress(np.arange(1, time+1), np.log(infected_total[:time]))
-
+    print("""##------ Finding r with Days 1-7""")
     print(f"""
     Model r: {r}
     Checking r:
@@ -139,6 +153,7 @@ New Cases: {new_cases} """)
     exact_total=get_exact_solution(times, infected_pop, r, k)
 
     ##Displaying the differences between each
+    print("""##------ Displaying Euler vs RK4 with 0% Vaccination""")
     print(f"""
     C on day 10:
     Exact Formula: {exact_total[np.isclose(times, 10)][0]}
@@ -153,7 +168,23 @@ New Cases: {new_cases} """)
     {get_exact_solution(peak_day, infected_pop, r, k)}
     """)
 
+
+    ## R sensitivity analysis
+    ## No vaccinateion
+    print("##------ R sensitivity Analysis ------##")
+    for result in r_sensitivity_analysis(infected_pop, r, k, [0.8, 0.9, 1, 1.1, 1.2], "rk4"):
+        summary=result["summary_stats"]
+        ## result["factor"]-1:.% to display percentage change from model r value
+        print(f"""
+        r={result["r"]:.3f} with factor {result["factor"]-1:.0%}
+        Peak Day: {summary["peak_day"]}
+        Peak New Cases: {summary["peak_new_cases"]:.1f}
+        Total Infected: {summary["total_infected"]:.1f}
+        """)
+
+
     ## Display largest difference of step size over the 120days, for different step sizes
+    print("##------ Step Size Analysis ------##")
     step_sizes=[1, 0.5, 0.1, 0.01]
     errors_dict=check_step_size(infected_pop, r,k, step_sizes)
 
@@ -164,8 +195,8 @@ New Cases: {new_cases} """)
         Rk4: {errors_dict["rk4"][i]}
         """)
 
-    ## Displaying RMSE
 
+    ## Displaying RMSE
     ##Predicitng days 1-10 with fitted r, and no vaccination.
     times, predicted_total=simulate_flu_spread(infected_pop, 0, r, k, 120, 0.1, "rk4")
 
@@ -173,7 +204,7 @@ New Cases: {new_cases} """)
     predicted_cases=predicted_total[np.isclose(times, np.round(times))][1:11]
 
     predicted_new= get_daily_new_cases(times, predicted_total)[:10]
-
+    print("""##------ RMSE Analysis ------##""")
     print(f"""
     Days 8-10:
     Observed Cases: {infected_total[time:]}
