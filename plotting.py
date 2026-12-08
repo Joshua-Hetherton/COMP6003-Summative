@@ -4,47 +4,89 @@ import matplotlib.pyplot as plt
 
 
 """
-
+All charts that are to be displayed.
 """
 
-def plot_dataset():
+def plot_dataset(infected_total, times, simulated_total, training_days, path):
     """
-    
+    Plots the dataset against the model, with the days that are used to find r (1-7) differently from the test days of 8-10
     
 
     Attributes:
-    
-
-    Returns:
+        infected_total (np.array): the total infected population at each time step
+        times (np.array): the time at each step, from simulate_flu_spread function
+        simulated_total (np.array): C at each time t
+        training_days (int): the number of days used to find r
+        path (str): file name to save chart to
     """
-    pass
+    days=np.array(1, len(infected_total)+1)
+    ## Use first 10  days of model, disgarding all 120 as it would be too long to display properly
+    first_days= times <= len(infected_total)
+
+    plt.plot(times[first_days], infected_total, "o", label="Model Dataset")
+    plt.scatter(days[:training_days], infected_total[:training_days], color="red", label="Dataset used to find r")
+    plt.scatter(days[training_days], infected_total[training_days], color="red", label="Testing r")
+    ## Axis
+    plt.xlabel("Days")
+    plt.ylabel("Total Infected Population (C)")
+    plt.title("Model Against the Dataset")
+    plt.legend()
+    plt.savefig(path)
+    plt.close()
 
 
-
-def plot_vaccine_efficency():
+def plot_vaccine_efficency(results, path):
     """
-    
+    Plots the total infected and the new cases per day for each % of population vaccinated.
     
 
     Attributes:
-    
-
-    Returns:
+        results (list): Ouput of vaccine_efficency_sensitivity_analysis function
+        path (str): file name to save chart to
     """
-    pass
+    plt.figure(figsize=(10,4))
+    for result in results:
+        label=f"{result['vaccine_efficency']*100}% Vaccinated"
+        plt.subplot(1,2,1)
+        plt.plot(result["times"], result["infected_total"], label=label)
+        plt.subplot(1,2,2)
+        # Start at day 1
+        plt.plot(np.arrange(1, len(result["new_cases"])+1),result["new_cases"], label=label)
+    plt.subplot
+    plt.xlabel("Days")
+    plt.ylabel("Total Infected Population (C)")
+    plt.title("Total Infected Population (C) over Time")
+    plt.legend()
+
+    plt.subplot(1,2,2)
+    plt.xlabel("Days")
+    plt.ylabel("New Cases per Day")
+    plt.title( "New Cases per day")
+
+    plt.savefig(path)
+    plt.close()
 
 
-def plot_step_size():
+
+def plot_step_size(step_sizes, errors, path):
     """
-    
+    Displays largest difference between the exact formula with the step size, for Eulers & RK4
     
 
     Attributes:
-    
-
-    Returns:
+        step_sizes (list): list of step sizes to check
+        errors (dict): output of check_step_size function, eulers and rk4 errors
+        path (str): file name to save chart to
     """
-    pass
+    ## Changes the scale of x and y axis to use a log scale, to magnify the differences
+    plt.loglog(step_sizes, errors["euler"], label="Euler")
+    plt.loglog(step_sizes, errors["rk4"], label="RK4")
+    plt.xlabel("Step Size (h)")
+    plt.ylabel("Largest Difference Error")
+    plt.title("Euler and Rk4 error against the step size")
+    plt.legend()
+    plt.savefig(path)
+    plt.close()
 
 
 def plot_r_sensitivity_analysis():
