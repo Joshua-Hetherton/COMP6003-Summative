@@ -23,7 +23,7 @@ def plot_dataset(infected_total, times, simulated_total, training_days, path):
     ## Use first 10  days of model, disgarding all 120 as it would be too long to display properly
     first_days= times <= len(infected_total)
 
-    plt.plot(times[first_days], infected_total, "o", label="Model Dataset")
+    plt.plot(times[first_days], simulated_total[first_days], "o", label="Model Dataset")
     plt.scatter(days[:training_days], infected_total[:training_days], color="red", label="Dataset used to find r")
     plt.scatter(days[training_days], infected_total[training_days], color="red", label="Testing r")
     ## Axis
@@ -107,7 +107,7 @@ def plot_r_sensitivity_analysis(results, path):
     plt.plot(r_values, peak_days)
     plt.xlabel("Growth Rate (r)")
     plt.ylabel("Peak Day")
-    plt.titl("Peak Day against the Growth Rate (r)")
+    plt.title("Peak Day against the Growth Rate (r)")
 
     plt.subplot(1,2,2)
     plt.plot(r_values, peak_new_cases)
