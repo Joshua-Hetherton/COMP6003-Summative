@@ -89,15 +89,35 @@ def plot_step_size(step_sizes, errors, path):
     plt.close()
 
 
-def plot_r_sensitivity_analysis():
+def plot_r_sensitivity_analysis(results, path):
     """
-    
+    Plots peak day and new cases as r changes
     
 
     Attributes:
-    
-
-    Returns:
+        results(list): r_sensitivity_analysis output
+        path(str): file name to save chart to
     """
-    pass
+    r_values=[ result["r"] for result in results]
+    peak_days=[result["summary"]["peak_day"] for result in results]
+    peak_new_cases=[result["summary"]["peak_new_cases"] for result in results]
+
+    plt.figure(figsize=(10,4))
+    plt.subplot(1,2,1)
+    plt.plot(r_values, peak_days)
+    plt.xlabel("Growth Rate (r)")
+    plt.ylabel("Peak Day")
+    plt.titl("Peak Day against the Growth Rate (r)")
+
+    plt.subplot(1,2,2)
+    plt.plot(r_values, peak_new_cases)
+    plt.xlabel("Growth Rate (r)")
+    plt.ylabel("Peak New Cases")
+    plt.title("Peak New cases against the Growth Rate (r)")
+
+    plt.legend()
+    plt.savefig(path)
+    plt.close()
+
+
 
