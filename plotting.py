@@ -19,13 +19,13 @@ def plot_dataset(infected_total, times, simulated_total, training_days, path):
         training_days (int): the number of days used to find r
         path (str): file name to save chart to
     """
-    days=np.array(1, len(infected_total)+1)
+    days=np.arange(1, len(infected_total)+1)
     ## Use first 10  days of model, disgarding all 120 as it would be too long to display properly
     first_days= times <= len(infected_total)
 
     plt.plot(times[first_days], simulated_total[first_days], "o", label="Model Dataset")
     plt.scatter(days[:training_days], infected_total[:training_days], color="red", label="Dataset used to find r")
-    plt.scatter(days[training_days], infected_total[training_days], color="red", label="Testing r")
+    plt.scatter(days[training_days:], infected_total[training_days:], color="blue", label="Testing r")
     ## Axis
     plt.xlabel("Days")
     plt.ylabel("Total Infected Population (C)")
@@ -99,8 +99,8 @@ def plot_r_sensitivity_analysis(results, path):
         path(str): file name to save chart to
     """
     r_values=[ result["r"] for result in results]
-    peak_days=[result["summary"]["peak_day"] for result in results]
-    peak_new_cases=[result["summary"]["peak_new_cases"] for result in results]
+    peak_days=[result["summary_stats"]["peak_day"] for result in results]
+    peak_new_cases=[result["summary_stats"]["peak_new_cases"] for result in results]
 
     plt.figure(figsize=(10,4))
     plt.subplot(1,2,1)
