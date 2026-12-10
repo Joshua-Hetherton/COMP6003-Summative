@@ -3,22 +3,12 @@ import numpy as np
 
 from logistic_growth_model import (get_total_infected, get_new_cases, read_csv, get_logistic_growth_rate, euler_step, model_r,
                                    simulate_flu_spread, get_daily_new_cases, get_exact_solution, root_mean_square_error,return_summary_statistics)
+
+from plotting import (plot_dataset, plot_vaccine_efficency, plot_step_size, plot_r_sensitivity_analysis)
 """
 
 
 """
-
-def plot_growth_rate():
-    """
-    
-    
-
-    Attributes:
-    
-
-    Returns:
-    """
-    pass
 
 def check_step_size(infected_pop, r, k, step_sizes, days=120):
     """
@@ -152,6 +142,9 @@ New Cases: {new_cases} """)
     times, rk4_total= simulate_flu_spread(infected_pop, 0, r, k, 120, 0.1, "rk4")
     exact_total=get_exact_solution(times, infected_pop, r, k)
 
+    vaccine_results= vaccine_efficency_analysis(infected_pop, r, k, [0, 0.2, 0.4], "rk4")
+    plot_vaccine_efficency(vaccine_results, "vaccine_efficency.png")
+
     ##Displaying the differences between each
     print("""##------ Displaying Euler vs RK4 with 0% Vaccination""")
     print(f"""
@@ -172,7 +165,8 @@ New Cases: {new_cases} """)
     ## R sensitivity analysis
     ## No vaccinateion
     print("##------ R sensitivity Analysis ------##")
-    for result in r_sensitivity_analysis(infected_pop, r, k, [0.8, 0.9, 1, 1.1, 1.2], "rk4"):
+    sensitivity_results= r_sensitivity_analysis(infected_pop, r, k, [0.8, 0.9, 1, 1.1, 1.2], "rk4")
+    for result in sensitivity_results:
         summary=result["summary_stats"]
         ## result["factor"]-1:.% to display percentage change from model r value
         print(f"""
@@ -181,6 +175,7 @@ New Cases: {new_cases} """)
         Peak New Cases: {summary["peak_new_cases"]:.1f}
         Total Infected: {summary["total_infected"]:.1f}
         """)
+    plot_r_sensitivity_analysis(sensitivity_results, "r_sensitivity_analysis.png")
 
 
     ## Display largest difference of step size over the 120days, for different step sizes
@@ -195,10 +190,14 @@ New Cases: {new_cases} """)
         Rk4: {errors_dict["rk4"][i]}
         """)
 
+    plot_step_size(step_sizes, errors_dict, "step_size_error.png")
+
 
     ## Displaying RMSE
     ##Predicitng days 1-10 with fitted r, and no vaccination.
     times, predicted_total=simulate_flu_spread(infected_pop, 0, r, k, 120, 0.1, "rk4")
+
+    plot_dataset(infected_total, times, predicted_total, time, "dataset_fit.png" )
 
     ## Uses [1:!1] to skip day 0, using days 1-10, the same as the dataset
     predicted_cases=predicted_total[np.isclose(times, np.round(times))][1:11]

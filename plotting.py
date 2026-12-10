@@ -51,7 +51,7 @@ def plot_vaccine_efficency(results, path):
         plt.plot(result["times"], result["infected_total"], label=label)
         plt.subplot(1,2,2)
         # Start at day 1
-        plt.plot(np.arrange(1, len(result["new_cases"])+1),result["new_cases"], label=label)
+        plt.plot(np.arange(1, len(result["new_cases"])+1),result["new_cases"], label=label)
     plt.subplot
     plt.xlabel("Days")
     plt.ylabel("Total Infected Population (C)")
