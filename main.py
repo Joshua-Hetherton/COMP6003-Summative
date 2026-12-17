@@ -154,7 +154,7 @@ New Cases: {new_cases} """)
     RK4: {rk4_total[np.isclose(times, 10)][0]}
     """)
 
-    peak_day= np.log(k/infected_pop)/r
+    peak_day= np.log(k/infected_pop - 1)/r
     print(f"""
     C on day {peak_day:.2f}:
     K/2: {k/2}
