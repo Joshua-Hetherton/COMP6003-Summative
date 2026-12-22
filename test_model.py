@@ -63,7 +63,7 @@ class TestModel(unittest.TestCase):
         """
 
         times, simulated_total=lgm.simulate_flu_spread(10, 0.2, 0.2212, 6000, 120, 0.1, "rk4")
-        self.assertAlmostEqual(simulated_total[-1], 4800, places=0, delta=1)
+        self.assertAlmostEqual(simulated_total[-1], 4800, delta=1)
         self.assertLessEqual(simulated_total.max(), 4800)
 
 
@@ -73,7 +73,23 @@ class TestFitting(unittest.TestCase):
     """
     def test_least_squares(self):
         """
+        Testing least squares line by hand-calculated values
+
+        Equations:
+            m= Sxy / Sxx : Gradient of the line (slope)
+            c = y_mean - m * x_mean : Intercept of the line
+            Sxx = sume of (x-x_mean)^2 : How spread out the x values are
+            Sxy = sum of (x-x_mean)(y-y_mean) : How spread out the x and y values are
+        Variables:
+            x = [1, 2, 3] : example day numbers
+            y = [2, 4, 5] : example of fitted values
+            x_mean = 2 : mean of x values
+            y_mean = 3.667 : mean of y values
         """
+        m, c = lgm.least_squares_fit([1, 2, 3], [2, 4, 5])
+        self.assertAlmostEqual(m, 1.5)
+        self.assertAlmostEqual(c, 2/3)
+
 
     def test_rmse(self):
         """
