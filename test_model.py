@@ -51,7 +51,20 @@ class TestModel(unittest.TestCase):
 
     def test_vaccination_ceiling(self):
         """
+        To test whether vaccination lowers K, while C levels rise and eventually plateau without exceeding k.
+
+        Equation:
+            K=6000 * (1-vaccine_efficency)
+
+        Variables:
+            K=4800 : The students susceptible to the infection, assuming 20% of the population is vaccinated
+            C : The total student infected, over 120 days with rk4
+            vaccine_efficency=0.2 : 20% of the population is vaccinated
         """
+
+        times, simulated_total=lgm.simulate_flu_spread(10, 0.2, 0.2212, 6000, 120, 0.1, "rk4")
+        self.assertAlmostEqual(simulated_total[-1], 4800, places=0, delta=1)
+        self.assertLessEqual(simulated_total.max(), 4800)
 
 
 class TestFitting(unittest.TestCase):
