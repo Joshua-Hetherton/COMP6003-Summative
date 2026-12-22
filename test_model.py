@@ -32,7 +32,22 @@ class TestModel(unittest.TestCase):
 
     def test_rl4_matches_exact_solution(self):
         """
+        RK4 simulation is checked against the exact formula for the entirety of the 120days.
+
+        Equation:
+            C(t)=K÷(1+(K/C(0) -1))×e^((-rt))
+
+        Variables:
+            C(0)=10: the students infected at the start of the simulation
+            r=0.2212: Growth rate per day
+            K=6000: students susceptible to the infection, assuming no vaccinations
+            t : time in days, from 0-120
         """
+
+        times, simulated_total= lgm.simulate_flu_spread(10, 0, 0.2212, 6000, 120, 0.1, "rk4")
+        exact_total= lgm.get_exact_solution(times, 10, 0.2212, 6000)
+
+        self.assertLess(np.max( np.abs(simulated_total-exact_total)), 0.001)
 
     def test_vaccination_ceiling(self):
         """
