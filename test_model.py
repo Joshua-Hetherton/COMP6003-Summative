@@ -93,7 +93,18 @@ class TestFitting(unittest.TestCase):
 
     def test_rmse(self):
         """
+        Checking RMSE using week-5 example values
+        Equation:
+            RMSE= sqrt( 1/n *sum(observed - predicited)^2 )
+
+        Variables:
+            observed = 45, 50, 62, 70 : real values
+            predicted = 46, 48, 60, 74 : predicted values that the model calculated
+            n=4 : number of points
         """
+        self.assertAlmostEqual(lgm.root_mean_square_error([45, 50, 62, 70], [46,48, 60,74]), 2.5)
+
+
 
 
 if __name__ == '__main__':
