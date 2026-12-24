@@ -106,6 +106,6 @@ class TestFitting(unittest.TestCase):
 
 
 
-
+## RUn python -m unittest -v
 if __name__ == '__main__':
     unittest.main()
