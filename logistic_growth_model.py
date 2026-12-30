@@ -1,7 +1,5 @@
 import numpy as np
-import matplotlib.pyplot as plt
 import csv
-import scipy.stats as stats
 
 """
 Logistic Growth Model
